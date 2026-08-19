@@ -14,7 +14,6 @@ export default function Sidebar({ activeTab, setActiveTab }) {
   const navItems = [
     { id: 'command_center', label: 'Command Center', icon: LayoutDashboard },
     { id: 'surge_detection', label: 'Surge & Anomaly', icon: AlertTriangle },
-    { id: 'customer_assistant', label: 'Customer Assistant', icon: MessageSquareCode },
     { id: 'what_if', label: 'What-If Simulator', icon: Sliders },
     { id: 'decision_log', label: 'AI Decision Log', icon: History },
     { id: 'branch_network', label: 'Branch Network', icon: Network },

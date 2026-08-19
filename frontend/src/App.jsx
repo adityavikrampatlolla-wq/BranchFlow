@@ -313,8 +313,6 @@ function MainApp() {
           />
         )}
 
-        {adminTab === 'customer_assistant' && <CustomerAssistant />}
-
         {adminTab === 'what_if' && <WhatIfSimulator liveState={liveState} />}
 
         {adminTab === 'decision_log' && <DecisionLog branchId={selectedBranch} />}
