@@ -1,0 +1,117 @@
+{
+  "bank_statement": {
+    "title": "Bank Statement Request",
+    "digital_eligible": true,
+    "classification": "DIGITAL",
+    "summary": "You do not need to visit a branch to get your account statement.",
+    "digital_options": [
+      "BranchFlow Mobile App -> Accounts -> Statements",
+      "NetBanking Portal -> e-Statements (PDF download)"
+    ],
+    "estimated_minutes_digital": 2,
+    "required_documents": [
+      "Account Number",
+      "Registered Mobile for OTP"
+    ],
+    "branch_needed": false,
+    "explanation": "Account statements are generated instantly through digital self-service without physical verification."
+  },
+  "balance_enquiry": {
+    "title": "Balance Enquiry",
+    "digital_eligible": true,
+    "classification": "DIGITAL",
+    "summary": "Instant balance check via Mobile App or SMS Banking.",
+    "digital_options": [
+      "BranchFlow Mobile App",
+      "Missed Call Banking (1800-XXX-XXXX)",
+      "WhatsApp Banking"
+    ],
+    "estimated_minutes_digital": 1,
+    "required_documents": [
+      "Registered Mobile Number"
+    ],
+    "branch_needed": false,
+    "explanation": "Balance checks are 100% automated digitally."
+  },
+  "address_update": {
+    "title": "Address Change / Update",
+    "digital_eligible": true,
+    "classification": "GUIDED_DIGITAL",
+    "summary": "Address can be updated online if you have Aadhaar e-KYC authentication.",
+    "digital_options": [
+      "NetBanking Profile Update with Aadhaar OTP"
+    ],
+    "estimated_minutes_digital": 5,
+    "required_documents": [
+      "Aadhaar Number with linked Mobile",
+      "Utility Bill / Passport (if non-Aadhaar)"
+    ],
+    "branch_needed": false,
+    "explanation": "Aadhaar e-KYC permits instant online address verification."
+  },
+  "mobile_number_change": {
+    "title": "Mobile Number Change",
+    "digital_eligible": false,
+    "classification": "BRANCH",
+    "summary": "Physical branch visit is required for biometric/signature security verification.",
+    "digital_options": [],
+    "estimated_minutes_branch": 15,
+    "required_documents": [
+      "Original Valid ID (Aadhaar/Passport/Voter ID)",
+      "Mobile Re-registration Form"
+    ],
+    "branch_needed": true,
+    "explanation": "Mobile number changes control OTP security and require strict face-to-face authentication."
+  },
+  "cash_deposit": {
+    "title": "Cash Deposit",
+    "digital_eligible": false,
+    "classification": "BRANCH",
+    "summary": "Cash deposit requires physical counter or Cash Deposit Machine (CDM).",
+    "digital_options": [
+      "24/7 Cash Deposit Machine (CDM) at Branch ATM Kiosk"
+    ],
+    "estimated_minutes_branch": 5,
+    "required_documents": [
+      "Account Number / Deposit Slip",
+      "PAN Card for cash > Rs. 50,000"
+    ],
+    "branch_needed": true,
+    "explanation": "Physical currency handling requires counter or CDM processing."
+  },
+  "kyc_update": {
+    "title": "Re-KYC / KYC Verification",
+    "digital_eligible": false,
+    "classification": "BRANCH",
+    "summary": "Branch verification required for full biometric and document verification.",
+    "digital_options": [],
+    "estimated_minutes_branch": 18,
+    "required_documents": [
+      "Aadhaar Card",
+      "PAN Card",
+      "Passport Photograph",
+      "Address Proof"
+    ],
+    "branch_needed": true,
+    "explanation": "RBI regulatory guidelines require physical or Video-KYC verification for periodic re-KYC."
+  },
+  "loan_enquiry": {
+    "title": "Loan Application & Advisory",
+    "digital_eligible": false,
+    "classification": "SPECIALIST",
+    "summary": "Requires meeting with a Relationship Manager / Loan Specialist.",
+    "digital_options": [
+      "Online Pre-Approval Application"
+    ],
+    "estimated_minutes_branch": 25,
+    "required_documents": [
+      "Salary Slips (last 3 months)",
+      "6 Months Bank Statements",
+      "Tax Returns (ITR)",
+      "KYC"
+    ],
+    "branch_needed": true,
+    "specialist_required": true,
+    "explanation": "Financial evaluation and customized credit structure require specialized relationship manager advice."
+  }
+}

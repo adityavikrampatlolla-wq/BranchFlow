@@ -1,0 +1,6 @@
+branch_id,branch_name,city,area,latitude,longitude,total_staff,total_counters
+BR001,Hyderabad Central,Hyderabad,Abids,17.39,78.4744,10,6
+BR002,Banjara Hills,Hyderabad,Banjara Hills,17.4156,78.4347,8,5
+BR003,Hitech City,Hyderabad,Hitech City,17.4435,78.3772,9,5
+BR004,Secunderabad Main,Hyderabad,Secunderabad,17.4399,78.4983,8,5
+BR005,Kukatpally,Hyderabad,Kukatpally,17.4849,78.401,7,4

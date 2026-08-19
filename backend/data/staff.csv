@@ -1,0 +1,23 @@
+staff_id,branch_id,name,role,skills,available,on_break,experience_level,status,current_assignment
+S001,BR001,Ananya Rao,Teller,"cash,withdrawal,deposit",True,False,senior,AVAILABLE,Cash
+S002,BR001,Rahul Mehta,Service Executive,"account,statement,address",True,False,senior,BUSY,Account
+S003,BR001,Priya Shah,KYC Officer,"kyc,address,account",True,False,senior,BUSY,KYC
+S004,BR001,Arjun Nair,Teller,"cash,deposit,withdrawal",True,False,mid,AVAILABLE,Cash
+S005,BR001,Kavya Iyer,Relationship Manager,"loan,investment,account",True,False,senior,BUSY,Loans
+S006,BR001,Vikram Das,Service Executive,"account,statement,cheque",True,False,mid,AVAILABLE,General
+S007,BR001,Neha Reddy,Universal Banker,"cash,account,kyc",True,False,senior,AVAILABLE,General
+S008,BR001,Rohan Singh,Teller,"cash,withdrawal,deposit",True,False,junior,BUSY,Cash
+S009,BR001,Meera Joshi,Service Executive,"account,address,statement",True,False,mid,BUSY,Account
+S010,BR001,Aditya Kumar,Universal Banker,"cash,account,kyc",True,False,senior,BUSY,KYC
+S011,BR002,Siddharth Verma,Teller,"cash,withdrawal,deposit",True,False,senior,BUSY,Cash
+S012,BR002,Pooja Sharma,Service Executive,"account,statement,address",True,False,mid,AVAILABLE,General
+S013,BR002,Karan Malhotra,KYC Officer,"kyc,account,address",True,False,senior,BUSY,KYC
+S014,BR002,Sneha Patel,Relationship Manager,"loan,investment",True,False,senior,BUSY,Loans
+S015,BR002,Manish Gupta,Universal Banker,"cash,account,kyc",True,False,senior,AVAILABLE,General
+S016,BR003,Varun Tej,Teller,"cash,withdrawal,deposit",True,False,mid,AVAILABLE,Cash
+S017,BR003,Divya Nambiar,KYC Officer,"kyc,account",True,False,senior,BUSY,KYC
+S018,BR003,Deepak Roy,Universal Banker,"cash,account,kyc,loan",True,False,senior,AVAILABLE,General
+S019,BR004,Ravi Kanth,Teller,"cash,withdrawal",True,False,senior,BUSY,Cash
+S020,BR004,Swati Deshmukh,Service Executive,"account,statement",True,False,mid,AVAILABLE,General
+S021,BR005,Tarun Kumar,Teller,"cash,deposit",True,False,junior,BUSY,Cash
+S022,BR005,Lata Srinivasan,Universal Banker,"cash,account,kyc",True,False,senior,AVAILABLE,General

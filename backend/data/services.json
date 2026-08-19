@@ -1,0 +1,222 @@
+[
+  {
+    "service_id": "SRV001",
+    "name": "Balance Enquiry",
+    "category": "Information",
+    "digital_available": true,
+    "branch_required": false,
+    "specialist_required": false,
+    "avg_service_minutes": 3,
+    "complexity": "low",
+    "required_skills": [
+      "statement",
+      "account"
+    ],
+    "documents": [
+      "Account Number / Debit Card"
+    ]
+  },
+  {
+    "service_id": "SRV002",
+    "name": "Bank Statement",
+    "category": "Information",
+    "digital_available": true,
+    "branch_required": false,
+    "specialist_required": false,
+    "avg_service_minutes": 4,
+    "complexity": "low",
+    "required_skills": [
+      "statement",
+      "account"
+    ],
+    "documents": [
+      "Account Number"
+    ]
+  },
+  {
+    "service_id": "SRV003",
+    "name": "Address Update",
+    "category": "Account Services",
+    "digital_available": true,
+    "branch_required": false,
+    "specialist_required": false,
+    "avg_service_minutes": 8,
+    "complexity": "medium",
+    "required_skills": [
+      "address",
+      "account"
+    ],
+    "documents": [
+      "Valid Address Proof (Utility Bill / Passport)",
+      "Identity Proof"
+    ]
+  },
+  {
+    "service_id": "SRV004",
+    "name": "Mobile Number Change",
+    "category": "Verification",
+    "digital_available": false,
+    "branch_required": true,
+    "specialist_required": false,
+    "avg_service_minutes": 12,
+    "complexity": "medium",
+    "required_skills": [
+      "kyc",
+      "account"
+    ],
+    "documents": [
+      "Valid Identity Document",
+      "Aadhaar Card",
+      "Re-registration Form"
+    ]
+  },
+  {
+    "service_id": "SRV005",
+    "name": "Cash Deposit",
+    "category": "Transactions",
+    "digital_available": false,
+    "branch_required": true,
+    "specialist_required": false,
+    "avg_service_minutes": 5,
+    "complexity": "low",
+    "required_skills": [
+      "cash",
+      "deposit"
+    ],
+    "documents": [
+      "Account Number / Deposit Slip",
+      "PAN Card (if > Rs. 50,000)"
+    ]
+  },
+  {
+    "service_id": "SRV006",
+    "name": "Cash Withdrawal",
+    "category": "Transactions",
+    "digital_available": false,
+    "branch_required": true,
+    "specialist_required": false,
+    "avg_service_minutes": 5,
+    "complexity": "low",
+    "required_skills": [
+      "cash",
+      "withdrawal"
+    ],
+    "documents": [
+      "Cheque Book / Passbook",
+      "Valid ID"
+    ]
+  },
+  {
+    "service_id": "SRV007",
+    "name": "KYC Update",
+    "category": "Compliance",
+    "digital_available": false,
+    "branch_required": true,
+    "specialist_required": false,
+    "avg_service_minutes": 18,
+    "complexity": "high",
+    "required_skills": [
+      "kyc"
+    ],
+    "documents": [
+      "Aadhaar Card",
+      "PAN Card",
+      "Recent Passport Photo",
+      "Address Proof"
+    ]
+  },
+  {
+    "service_id": "SRV008",
+    "name": "Cheque Book Request",
+    "category": "Account Services",
+    "digital_available": true,
+    "branch_required": false,
+    "specialist_required": false,
+    "avg_service_minutes": 6,
+    "complexity": "low",
+    "required_skills": [
+      "cheque",
+      "account"
+    ],
+    "documents": [
+      "Account Number",
+      "ID Proof"
+    ]
+  },
+  {
+    "service_id": "SRV009",
+    "name": "Account Opening",
+    "category": "Account Services",
+    "digital_available": false,
+    "branch_required": true,
+    "specialist_required": false,
+    "avg_service_minutes": 22,
+    "complexity": "high",
+    "required_skills": [
+      "account",
+      "kyc"
+    ],
+    "documents": [
+      "PAN Card",
+      "Aadhaar Card",
+      "2 Passport Photos",
+      "Initial Deposit Cash/Cheque"
+    ]
+  },
+  {
+    "service_id": "SRV010",
+    "name": "Loan Enquiry",
+    "category": "Advisory",
+    "digital_available": false,
+    "branch_required": true,
+    "specialist_required": true,
+    "avg_service_minutes": 25,
+    "complexity": "high",
+    "required_skills": [
+      "loan",
+      "investment"
+    ],
+    "documents": [
+      "Salary Slips (3 months)",
+      "6 Months Bank Statement",
+      "ITR Returns",
+      "KYC Docs"
+    ]
+  },
+  {
+    "service_id": "SRV011",
+    "name": "Fixed Deposit",
+    "category": "Investments",
+    "digital_available": true,
+    "branch_required": false,
+    "specialist_required": false,
+    "avg_service_minutes": 10,
+    "complexity": "medium",
+    "required_skills": [
+      "investment",
+      "account"
+    ],
+    "documents": [
+      "PAN Card",
+      "Savings Account"
+    ]
+  },
+  {
+    "service_id": "SRV012",
+    "name": "Complaint / Dispute",
+    "category": "Support",
+    "digital_available": true,
+    "branch_required": false,
+    "specialist_required": false,
+    "avg_service_minutes": 15,
+    "complexity": "medium",
+    "required_skills": [
+      "account",
+      "statement"
+    ],
+    "documents": [
+      "Transaction Reference ID",
+      "Written Complaint / Dispute Form"
+    ]
+  }
+]
