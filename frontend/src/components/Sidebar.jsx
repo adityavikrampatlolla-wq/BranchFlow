@@ -63,16 +63,16 @@ export default function Sidebar({ activeTab, setActiveTab }) {
         })}
       </nav>
 
-      {/* TCS Positioning Footer */}
+      {/* Platform Footer */}
       <div className="p-4 border-t border-slate-800/80 bg-slate-950/40">
         <div className="rounded-lg bg-slate-800/40 border border-slate-700/50 p-3">
-          <div className="text-xs font-semibold text-slate-300">TCS Hackathon Concept</div>
+          <div className="text-xs font-semibold text-slate-300">BranchFlow Platform</div>
           <div className="text-[11px] text-slate-400 mt-1 leading-snug">
-            Intelligent orchestration layer for BaNCS banking ecosystem.
+            AI-powered branch orchestration and customer flow intelligence.
           </div>
           <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-emerald-400 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Synthetic Banking Data
+            Live Simulation Active
           </div>
         </div>
       </div>

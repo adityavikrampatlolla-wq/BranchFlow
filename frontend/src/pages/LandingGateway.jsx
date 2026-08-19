@@ -23,7 +23,7 @@ export default function LandingGateway({ onSelectRole }) {
 
         <div className="text-xs text-slate-400 flex items-center gap-2 bg-slate-900/80 border border-slate-800 px-3.5 py-1.5 rounded-xl">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>TCS Banking Hackathon Concept</span>
+          <span>AI-Powered Banking Platform</span>
         </div>
       </header>
 
@@ -129,7 +129,7 @@ export default function LandingGateway({ onSelectRole }) {
 
       {/* Footer */}
       <footer className="text-center text-xs text-slate-500 max-w-6xl mx-auto w-full z-10 border-t border-slate-800/60 pt-4">
-        Synthetic operational data for demonstration purposes. Prototype concept for TCS Banking Services.
+        Synthetic operational data for demonstration purposes. AI-powered branch decision orchestration platform.
       </footer>
     </div>
   );

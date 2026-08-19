@@ -23,24 +23,24 @@ export default function GovernancePanel() {
             <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
               Responsible AI & Platform Architecture
             </h2>
-            <p className="text-xs text-slate-400">Enterprise governance standards and TCS BaNCS integration architecture</p>
+            <p className="text-xs text-slate-400">Enterprise governance standards and core banking integration architecture</p>
           </div>
         </div>
         <div className="text-xs text-slate-400">
-          <span className="text-emerald-400 font-semibold font-mono">TCS Hackathon Concept</span>
+          <span className="text-emerald-400 font-semibold font-mono">BranchFlow v1.0</span>
         </div>
       </div>
 
-      {/* TCS Architecture Fit Diagram */}
+      {/* Core Banking Integration Architecture */}
       <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
         <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
           <Layers className="w-4 h-4 text-cyan-400" />
-          TCS BaNCS Integration Architecture
+          Core Banking Integration Architecture
         </h3>
 
         <div className="space-y-3 pt-2">
           <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl text-center">
-            <div className="text-xs font-bold text-slate-300">Existing Banking Ecosystem (TCS BaNCS / Core Systems)</div>
+            <div className="text-xs font-bold text-slate-300">Existing Banking Ecosystem (Core Banking System)</div>
             <div className="text-[11px] text-slate-500">Transaction • Queue • Staff • Appointment • Customer Signals</div>
           </div>
 

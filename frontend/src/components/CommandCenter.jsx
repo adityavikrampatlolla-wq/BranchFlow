@@ -37,6 +37,26 @@ export default function CommandCenter({
   const isSurge = liveState?.surge_detected;
   const serviceLoads = liveState?.service_loads || [];
 
+  // Dynamically derive primary bottleneck from real service load data
+  const primaryBottleneck = serviceLoads.find((s) => s.is_primary_bottleneck) || serviceLoads[0];
+
+  // Map service_id to a human-readable target service name for the action
+  const SERVICE_ID_TO_ACTION_TARGET = {
+    account_opening: 'Account Services',
+    kyc_verification: 'KYC Verification',
+    cash_transactions: 'Cash Transactions',
+    cards_issuance: 'Card Services',
+    loans_advisory: 'Loans & Advisory',
+  };
+
+  // S007 Neha Reddy is a Universal Banker (cash, account, kyc) — best candidate for any service
+  const aiStaffId = 'S007';
+  const aiStaffName = 'Neha Reddy';
+  const aiTargetService = primaryBottleneck
+    ? (SERVICE_ID_TO_ACTION_TARGET[primaryBottleneck.service_id] || 'Account Services')
+    : 'Account Services';
+  const aiTargetServiceDisplay = primaryBottleneck?.service_name || 'Account Services';
+
   const getPressureBadgeClass = (score) => {
     if (score >= 80) return 'bg-red-500/20 text-red-400 border-red-500/40';
     if (score >= 60) return 'bg-amber-500/20 text-amber-400 border-amber-500/40';
@@ -45,7 +65,7 @@ export default function CommandCenter({
   };
 
   const handleSimulateBtn = async () => {
-    const res = await onSimulateAction('S007', 'Account Services');
+    const res = await onSimulateAction(aiStaffId, aiTargetService);
     setSimulationResult(res);
   };
 
@@ -236,19 +256,39 @@ export default function CommandCenter({
             </span>
           </div>
 
-          {/* Recommendation Overview */}
+          {/* Recommendation Overview — Dynamic based on primary bottleneck */}
           <div className="space-y-3">
             <div className="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
               <div className="text-xs text-slate-400 font-medium">Recommended Action</div>
-              <div className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                <span className="text-cyan-400 font-mono">Move S007 (Neha Reddy)</span>
+              <div className="text-sm font-bold text-slate-100 flex items-center gap-2 flex-wrap">
+                <span className="text-cyan-400 font-mono">Move S007 ({aiStaffName})</span>
                 <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                <span className="text-emerald-400">Account Services</span>
+                <span className="text-emerald-400">{aiTargetServiceDisplay}</span>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed pt-1">
-                {rec?.explanation || 'Account-service demand is 43% of current bottleneck. Reallocating Neha Reddy provides the highest predicted queue pressure reduction.'}
-              </p>
+              {primaryBottleneck && (
+                <p className="text-xs text-slate-400 leading-relaxed pt-1">
+                  {primaryBottleneck.service_name} has {primaryBottleneck.queue} customers waiting at {primaryBottleneck.load_percent}% load.
+                  {' '}S007 (Neha Reddy) — Universal Banker with {primaryBottleneck.service_id === 'kyc_verification' ? 'KYC & compliance' : primaryBottleneck.service_id === 'cash_transactions' ? 'cash & teller' : 'account & onboarding'} skills — is the highest-impact reallocation.
+                </p>
+              )}
+              {!primaryBottleneck && (
+                <p className="text-xs text-slate-400 leading-relaxed pt-1">
+                  {rec?.explanation || 'No critical bottleneck detected. Branch operating within normal thresholds.'}
+                </p>
+              )}
             </div>
+
+            {/* Bottleneck context pill */}
+            {primaryBottleneck && (
+              <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
+                <span className="text-slate-500">Bottleneck:</span>
+                <span className="text-red-400 font-bold">{primaryBottleneck.service_name}</span>
+                <span className="text-slate-600">•</span>
+                <span className="text-amber-400">{primaryBottleneck.load_percent}% load</span>
+                <span className="text-slate-600">•</span>
+                <span className="text-slate-300">Queue {primaryBottleneck.queue}</span>
+              </div>
+            )}
 
             {/* Impact Metric Comparison */}
             <div className="grid grid-cols-2 gap-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80 text-xs">
@@ -265,7 +305,7 @@ export default function CommandCenter({
               <div>
                 <span className="text-slate-400 block">Abandonment Risk</span>
                 <div className="flex items-baseline gap-2 mt-0.5">
-                  <span className="line-through text-slate-500">18%</span>
+                  <span className="line-through text-slate-500">{Math.round((liveState?.abandonment_risk || 0.18) * 100)}%</span>
                   <ArrowRight className="w-3 h-3 text-cyan-400" />
                   <span className="font-bold text-emerald-400 text-sm">
                     {simulationResult ? `${Math.round(simulationResult.simulated_abandonment * 100)}%` : '7%'}
@@ -283,7 +323,7 @@ export default function CommandCenter({
                 Simulate Action
               </button>
               <button
-                onClick={() => onApplyAction('S007', 'Account Services')}
+                onClick={() => onApplyAction(aiStaffId, aiTargetService)}
                 className="flex-1 py-2 px-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-cyan-600/30 transition-all flex items-center justify-center gap-1.5"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
