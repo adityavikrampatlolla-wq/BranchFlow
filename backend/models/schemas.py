@@ -157,6 +157,9 @@ class BranchLiveState(BaseModel):
     service_loads: List[ServiceLoadItem] = []
     active_recommendation: Optional[Recommendation] = None
     simulation_running: bool = True
+    data_source: str = "DEMO_SYNTHETIC"  # DEMO_SYNTHETIC or LIVE_OPERATOR
+    last_operator_update_time: Optional[str] = None
+    operator_notes: Optional[str] = None
 
 class SimulationRequest(BaseModel):
     branch_id: str = "BR001"
@@ -228,3 +231,64 @@ class AIHealth(BaseModel):
     knowledge_base_status: str
     websocket_status: str
     forecast_mae: float
+
+class OperatorLoginRequest(BaseModel):
+    operator_id: str
+    password: str
+
+class OperatorLoginResponse(BaseModel):
+    operator_id: str
+    branch_id: str
+    branch_name: str
+    role: str = "BRANCH_OPERATOR"
+
+class ServiceQueueItemInput(BaseModel):
+    waiting: int = 0
+    being_served: int = 0
+
+class OperatorStaffStatusInput(BaseModel):
+    staff_id: str
+    name: str
+    role: str
+    status: str  # AVAILABLE, BUSY, BREAK, OFFLINE
+    current_assignment: str
+
+class OperatorUpdatePayload(BaseModel):
+    operator_id: str
+    branch_id: str
+    people_in_branch: int
+    customers_waiting: int
+    customers_being_served: int
+    arrivals_15m: Optional[int] = 0
+    served_15m: Optional[int] = 0
+    abandoned_15m: Optional[int] = 0
+    staff_available: int
+    staff_busy: int = 0
+    staff_break: int = 0
+    staff_offline: int = 0
+    service_queues: Dict[str, ServiceQueueItemInput] = {}
+    staff_statuses: List[OperatorStaffStatusInput] = []
+    notes: Optional[str] = None
+
+class OperatorUpdateRecord(BaseModel):
+    update_id: str
+    operator_id: str
+    branch_id: str
+    branch_name: str
+    timestamp: str
+    iso_timestamp: str
+    people_in_branch: int
+    customers_waiting: int
+    customers_being_served: int
+    arrivals_15m: int
+    served_15m: int
+    abandoned_15m: int
+    staff_available: int
+    staff_busy: int
+    staff_break: int
+    staff_offline: int
+    service_queues: Dict[str, ServiceQueueItemInput]
+    staff_statuses: List[OperatorStaffStatusInput]
+    notes: Optional[str] = None
+    source: str = "LIVE_OPERATOR"
+

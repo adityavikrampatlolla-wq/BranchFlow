@@ -45,80 +45,107 @@ export default function LandingGateway({ onSelectRole }) {
           </p>
         </div>
 
-        {/* Dual Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        {/* Triple Role Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {/* CUSTOMER PORTAL CARD */}
-          <div className="glass-panel p-8 rounded-3xl border border-slate-800 hover:border-cyan-500/50 transition-all duration-300 space-y-6 flex flex-col justify-between group shadow-xl hover:shadow-cyan-500/10">
+          <div className="glass-panel p-6 rounded-3xl border border-slate-800 hover:border-cyan-500/50 transition-all duration-300 space-y-6 flex flex-col justify-between group shadow-xl hover:shadow-cyan-500/10">
             <div className="space-y-4">
-              <div className="p-4 bg-cyan-500/10 text-cyan-400 rounded-2xl w-fit border border-cyan-500/20 group-hover:scale-110 transition-transform">
-                <Users className="w-8 h-8" />
+              <div className="p-3.5 bg-cyan-500/10 text-cyan-400 rounded-2xl w-fit border border-cyan-500/20 group-hover:scale-110 transition-transform">
+                <Users className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-100">Customer Portal</h3>
-                <p className="text-xs text-cyan-400 font-semibold mt-0.5">No login required • Open to all customers & guests</p>
+                <h3 className="text-lg font-bold text-slate-100">Customer Portal</h3>
+                <p className="text-xs text-cyan-400 font-semibold mt-0.5">No login required • Public Access</p>
               </div>
               <ul className="text-xs text-slate-300 space-y-2.5 pt-2 font-medium">
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                  <span>Explore banking services & check digital eligibility</span>
+                  <span>Check service digital eligibility</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                  <span>Open a new account without an existing account #</span>
+                  <span>Instant new account opening guide</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                  <span>Find nearest branches with customer-friendly wait times</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                  <span>Prepare required documents before your visit</span>
+                  <span>Nearest branch wait time routing</span>
                 </li>
               </ul>
             </div>
 
             <button
               onClick={() => onSelectRole('customer')}
-              className="w-full py-3.5 px-6 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-cyan-600/30 flex items-center justify-center gap-2 transition-all transform active:scale-98"
+              className="w-full py-3 px-5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-cyan-600/30 flex items-center justify-center gap-2 transition-all transform active:scale-98"
             >
               <span>Continue as Customer</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* BRANCH ADMIN PORTAL CARD */}
-          <div className="glass-panel p-8 rounded-3xl border border-slate-800 hover:border-blue-500/50 transition-all duration-300 space-y-6 flex flex-col justify-between group shadow-xl hover:shadow-blue-500/10">
+          {/* BRANCH OPERATOR PORTAL CARD */}
+          <div className="glass-panel p-6 rounded-3xl border border-slate-800 hover:border-emerald-500/50 transition-all duration-300 space-y-6 flex flex-col justify-between group shadow-xl hover:shadow-emerald-500/10">
             <div className="space-y-4">
-              <div className="p-4 bg-blue-500/10 text-blue-400 rounded-2xl w-fit border border-blue-500/20 group-hover:scale-110 transition-transform">
-                <Building2 className="w-8 h-8" />
+              <div className="p-3.5 bg-emerald-500/10 text-emerald-400 rounded-2xl w-fit border border-emerald-500/20 group-hover:scale-110 transition-transform">
+                <ShieldCheck className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-100">Branch Admin Portal</h3>
-                <p className="text-xs text-blue-400 font-semibold mt-0.5">Protected operational command center</p>
+                <h3 className="text-lg font-bold text-slate-100">Branch Operator Portal</h3>
+                <p className="text-xs text-emerald-400 font-semibold mt-0.5">Live Data Entry • Assigned Branch</p>
+              </div>
+              <ul className="text-xs text-slate-300 space-y-2.5 pt-2 font-medium">
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span>Input current branch headcount & queue</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span>Service-wise breakdown & staff state</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span>Broadcasting overlay to AI & Admin</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              onClick={() => onSelectRole('operator')}
+              className="w-full py-3 px-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all transform active:scale-98"
+            >
+              <span>Operator Login</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* BRANCH ADMIN PORTAL CARD */}
+          <div className="glass-panel p-6 rounded-3xl border border-slate-800 hover:border-blue-500/50 transition-all duration-300 space-y-6 flex flex-col justify-between group shadow-xl hover:shadow-blue-500/10">
+            <div className="space-y-4">
+              <div className="p-3.5 bg-blue-500/10 text-blue-400 rounded-2xl w-fit border border-blue-500/20 group-hover:scale-110 transition-transform">
+                <Building2 className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-100">Branch Admin Portal</h3>
+                <p className="text-xs text-blue-400 font-semibold mt-0.5">Manager Command Center</p>
               </div>
               <ul className="text-xs text-slate-300 space-y-2.5 pt-2 font-medium">
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-                  <span>Monitor live branch queue pressure & 0-100 scores</span>
+                  <span>Monitor 0-100 branch pressure score</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-                  <span>Real-time unexpected surge anomaly detection</span>
+                  <span>Unexpected surge anomaly detection</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-                  <span>Skill-aware staff reallocation recommendations</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-                  <span>Interactive What-If decision simulator & logs</span>
+                  <span>AI staff reallocation recommendations</span>
                 </li>
               </ul>
             </div>
 
             <button
               onClick={() => onSelectRole('admin')}
-              className="w-full py-3.5 px-6 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm rounded-xl border border-slate-700 hover:border-slate-600 flex items-center justify-center gap-2 transition-all"
+              className="w-full py-3 px-5 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs rounded-xl border border-slate-700 hover:border-slate-600 flex items-center justify-center gap-2 transition-all"
             >
               <span>Admin Login</span>
               <ArrowRight className="w-4 h-4 text-slate-400" />

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LandingGateway from './pages/LandingGateway';
 import AdminLogin from './pages/AdminLogin';
+import OperatorLogin from './pages/OperatorLogin';
+import OperatorPortal from './pages/OperatorPortal';
 
 // Customer Portal Components
 import CustomerLayout from './components/customer/CustomerLayout';
@@ -23,10 +25,18 @@ import BranchNetwork from './components/BranchNetwork';
 import { apiClient } from './api/client';
 import { BranchWebSocketSubscriber } from './api/websocket';
 
-function MainApp() {
-  const { isAdminAuthenticated, logoutAdmin } = useAuth();
+const DEFAULT_BRANCHES = [
+  { branch_id: 'BR001', branch_name: 'Hyderabad Central', city: 'Hyderabad', area: 'Abids', latitude: 17.39, longitude: 78.4744, total_staff: 10, total_counters: 6 },
+  { branch_id: 'BR002', branch_name: 'Banjara Hills', city: 'Hyderabad', area: 'Banjara Hills', latitude: 17.4156, longitude: 78.4347, total_staff: 8, total_counters: 5 },
+  { branch_id: 'BR003', branch_name: 'Hitech City', city: 'Hyderabad', area: 'Hitech City', latitude: 17.4435, longitude: 78.3772, total_staff: 9, total_counters: 5 },
+  { branch_id: 'BR004', branch_name: 'Secunderabad Main', city: 'Hyderabad', area: 'Secunderabad', latitude: 17.4399, longitude: 78.4983, total_staff: 8, total_counters: 5 },
+  { branch_id: 'BR005', branch_name: 'Kukatpally', city: 'Hyderabad', area: 'Kukatpally', latitude: 17.4849, longitude: 78.401, total_staff: 7, total_counters: 4 }
+];
 
-  // Portal routing state: 'gateway' | 'admin_login' | 'customer' | 'admin'
+function MainApp() {
+  const { isAdminAuthenticated, logoutAdmin, isOperatorAuthenticated, logoutOperator } = useAuth();
+
+  // Portal routing state: 'gateway' | 'admin_login' | 'operator_login' | 'customer' | 'admin' | 'operator'
   const [portalMode, setPortalMode] = useState(() => {
     const saved = localStorage.getItem('branchflow_portal_mode');
     return saved || 'gateway';
@@ -41,7 +51,7 @@ function MainApp() {
   const [selectedBranch, setSelectedBranch] = useState('BR001');
 
   // Admin State
-  const [branches, setBranches] = useState([]);
+  const [branches, setBranches] = useState(DEFAULT_BRANCHES);
   const [liveState, setLiveState] = useState(null);
   const [forecastData, setForecastData] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
@@ -49,6 +59,10 @@ function MainApp() {
   const [showSurgeModal, setShowSurgeModal] = useState(false);
   const [wsStatus, setWsStatus] = useState({ connected: false, mode: 'Initializing' });
   const [isSimRunning, setIsSimRunning] = useState(true);
+
+  useEffect(() => {
+    fetchInitialBranches();
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('branchflow_portal_mode', portalMode);
@@ -172,6 +186,8 @@ function MainApp() {
         onSelectRole={(role) => {
           if (role === 'customer') {
             setPortalMode('customer');
+          } else if (role === 'operator') {
+            setPortalMode(isOperatorAuthenticated ? 'operator' : 'operator_login');
           } else {
             setPortalMode(isAdminAuthenticated ? 'admin' : 'admin_login');
           }
@@ -185,6 +201,31 @@ function MainApp() {
       <AdminLogin
         onSuccessLogin={() => setPortalMode('admin')}
         onBackToLanding={() => setPortalMode('gateway')}
+      />
+    );
+  }
+
+  if (portalMode === 'operator_login') {
+    return (
+      <OperatorLogin
+        onSuccessLogin={() => setPortalMode('operator')}
+        onBackToLanding={() => setPortalMode('gateway')}
+      />
+    );
+  }
+
+  // BRANCH OPERATOR PORTAL (Protected)
+  if (portalMode === 'operator') {
+    if (!isOperatorAuthenticated) {
+      setPortalMode('operator_login');
+      return null;
+    }
+    return (
+      <OperatorPortal
+        onLogout={() => {
+          logoutOperator();
+          setPortalMode('gateway');
+        }}
       />
     );
   }

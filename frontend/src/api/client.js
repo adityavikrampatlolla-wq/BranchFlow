@@ -102,5 +102,34 @@ export const apiClient = {
   stopSimulation: async () => {
     const res = await axios.post(`${API_BASE_URL}/demo/stop`);
     return res.data;
+  },
+
+  // Branch Operator APIs
+  operatorLogin: async (operatorId, password) => {
+    const res = await axios.post(`${API_BASE_URL}/operator/login`, {
+      operator_id: operatorId,
+      password: password
+    });
+    return res.data;
+  },
+
+  getOperatorLiveState: async (branchId) => {
+    const res = await axios.get(`${API_BASE_URL}/operator/live-state?branch_id=${branchId}`);
+    return res.data;
+  },
+
+  submitOperatorUpdate: async (payload) => {
+    const res = await axios.post(`${API_BASE_URL}/operator/live-update`, payload);
+    return res.data;
+  },
+
+  getOperatorHistory: async (branchId) => {
+    const res = await axios.get(`${API_BASE_URL}/operator/update-history?branch_id=${branchId}`);
+    return res.data;
+  },
+
+  clearLiveOverride: async (branchId) => {
+    const res = await axios.post(`${API_BASE_URL}/operator/clear-live-override?branch_id=${branchId}`);
+    return res.data;
   }
 };

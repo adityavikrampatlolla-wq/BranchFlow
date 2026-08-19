@@ -11,10 +11,11 @@ from backend.models.schemas import (
     BranchInfo, CustomerBranchItem, AccountOpeningType, StaffInfo, ServiceInfo,
     BranchLiveState, ForecastResponse, SurgeEvent, Recommendation, SimulationRequest,
     SimulationResponse, ActionSimulationRequest, CustomerIntentRequest, CustomerIntentResponse,
-    DecisionLogEntry, AIHealth, ServiceLoadItem, ServiceLoadResponse
+    DecisionLogEntry, AIHealth, ServiceLoadItem, ServiceLoadResponse,
+    OperatorLoginRequest, OperatorLoginResponse, OperatorUpdatePayload
 )
 from backend.models.forecasting import forecaster
-from backend.engines.live_state import state_manager
+from backend.engines.live_state import state_manager, DEMO_OPERATORS
 from backend.engines.simulation import run_what_if_simulation
 from backend.engines.customer_assistant import assistant_engine
 from backend.engines.branch_routing import rank_branches_for_customer, haversine_distance
@@ -67,21 +68,20 @@ def get_health():
 
 @app.get("/api/customer/branches", response_model=List[CustomerBranchItem])
 def get_customer_branches(lat: float = 17.4100, lon: float = 78.4500):
-    mock_waits = {
-        "BR001": 6.8, "BR002": 7.0, "BR003": 11.4, "BR004": 5.1, "BR005": 14.6
-    }
-    
     results = []
     for b in state_manager.branches.values():
+        b_id = b["branch_id"]
         b_lat = float(b["latitude"])
         b_lon = float(b["longitude"])
         dist = haversine_distance(lat, lon, b_lat, b_lon)
-        wait = mock_waits.get(b["branch_id"], 8.0)
+        
+        live_st = state_manager.live_states.get(b_id)
+        wait = live_st.average_wait if live_st else 8.0
         
         status = "Good availability" if wait < 8.0 else ("Moderate demand" if wait < 15.0 else "High demand")
         
         results.append(CustomerBranchItem(
-            branch_id=b["branch_id"],
+            branch_id=b_id,
             branch_name=b["branch_name"],
             city=b["city"],
             area=b["area"],
@@ -144,7 +144,13 @@ def customer_intent(req: CustomerIntentRequest):
 
 @app.post("/api/customer/branch-recommendation")
 def customer_branch_recommendation(lat: float = 17.4100, lon: float = 78.4500, specialist: bool = False):
-    return rank_branches_for_customer(list(state_manager.branches.values()), user_lat=lat, user_lon=lon, specialist_required=specialist)
+    return rank_branches_for_customer(
+        list(state_manager.branches.values()),
+        user_lat=lat,
+        user_lon=lon,
+        specialist_required=specialist,
+        live_states_map=state_manager.live_states
+    )
 
 # ==========================================
 # ADMIN OPERATIONAL API ENDPOINTS
@@ -296,6 +302,70 @@ def simulate_action(req: ActionSimulationRequest):
 def simulate_what_if(req: SimulationRequest):
     state = state_manager.live_states.get(req.branch_id, state_manager.live_states[DEFAULT_BRANCH_ID])
     return run_what_if_simulation(req, current_queue=state.queue_length, current_wait=state.average_wait)
+
+# ==========================================
+# BRANCH OPERATOR API ENDPOINTS
+# ==========================================
+
+@app.post("/api/operator/login", response_model=OperatorLoginResponse)
+def operator_login(req: OperatorLoginRequest):
+    if req.operator_id in DEMO_OPERATORS:
+        op = DEMO_OPERATORS[req.operator_id]
+        if req.password == op["password"]:
+            return OperatorLoginResponse(
+                operator_id=req.operator_id,
+                branch_id=op["branch_id"],
+                branch_name=op["branch_name"],
+                role="BRANCH_OPERATOR"
+            )
+    raise HTTPException(status_code=401, detail="Invalid operator credentials. Demo credentials: KUK-OP-001 / branchflow123")
+
+@app.get("/api/operator/me")
+def operator_me(operator_id: str = "KUK-OP-001"):
+    if operator_id in DEMO_OPERATORS:
+        op = DEMO_OPERATORS[operator_id]
+        return {
+            "operator_id": operator_id,
+            "branch_id": op["branch_id"],
+            "branch_name": op["branch_name"],
+            "role": "BRANCH_OPERATOR"
+        }
+    raise HTTPException(status_code=404, detail="Operator not found")
+
+@app.get("/api/operator/live-state")
+def get_operator_live_state(branch_id: str):
+    if branch_id not in state_manager.live_states:
+        raise HTTPException(status_code=404, detail="Branch state not found")
+    return state_manager.live_states[branch_id]
+
+@app.post("/api/operator/live-update")
+async def submit_operator_live_update(payload: OperatorUpdatePayload):
+    try:
+        updated_state = state_manager.apply_operator_update(payload)
+        await ws_manager.broadcast_live_state(payload.branch_id, updated_state.dict())
+        return {
+            "status": "success",
+            "message": f"Live operational state updated for branch {payload.branch_id}",
+            "state": updated_state
+        }
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to submit live update: {str(e)}")
+
+@app.get("/api/operator/update-history")
+def get_operator_update_history(branch_id: str):
+    return state_manager.get_update_history(branch_id)
+
+@app.post("/api/operator/clear-live-override")
+async def clear_live_override(branch_id: str = Query(..., description="Branch ID to clear live override for")):
+    restored_state = state_manager.clear_live_override(branch_id)
+    await ws_manager.broadcast_live_state(branch_id, restored_state.dict())
+    return {
+        "status": "success",
+        "message": f"Live override cleared for branch {branch_id}. Restored baseline simulation.",
+        "state": restored_state
+    }
 
 @app.post("/api/demo/start")
 def demo_start():

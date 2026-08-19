@@ -19,21 +19,13 @@ def rank_branches_for_customer(
     branches: List[Dict[str, Any]],
     user_lat: float = 17.4100,
     user_lon: float = 78.4500,
-    specialist_required: bool = False
+    specialist_required: bool = False,
+    live_states_map: Dict[str, Any] = None
 ) -> List[BranchRecommendationItem]:
     """
     Ranks branches for customer routing considering:
     40% Wait Time | 30% Distance | 20% Specialist Availability | 10% Future Pressure
     """
-    # Mock live metrics for branches in network
-    mock_metrics = {
-        "BR001": {"wait": 24.8, "pressure": 91.0, "has_specialist": True},
-        "BR002": {"wait": 7.0, "pressure": 42.0, "has_specialist": True},
-        "BR003": {"wait": 11.4, "pressure": 61.0, "has_specialist": True},
-        "BR004": {"wait": 5.1, "pressure": 39.0, "has_specialist": False},
-        "BR005": {"wait": 14.6, "pressure": 74.0, "has_specialist": True},
-    }
-
     results = []
     for b in branches:
         b_id = b["branch_id"]
@@ -41,11 +33,17 @@ def rank_branches_for_customer(
         b_lon = float(b["longitude"])
 
         dist = haversine_distance(user_lat, user_lon, b_lat, b_lon)
-        metrics = mock_metrics.get(b_id, {"wait": 10.0, "pressure": 50.0, "has_specialist": True})
         
-        wait = metrics["wait"]
-        pressure = metrics["pressure"]
-        has_spec = metrics["has_specialist"]
+        wait = 8.0
+        pressure = 45.0
+        has_spec = True
+
+        if live_states_map and b_id in live_states_map:
+            st = live_states_map[b_id]
+            wait = getattr(st, "average_wait", 8.0)
+            pressure = getattr(st, "pressure_score", 45.0)
+
+        # Calculate composite score (0 - 100, higher is better)
 
         # Calculate composite score (0 - 100, higher is better)
         score_wait = max(0.0, 100.0 - (wait * 3.5))

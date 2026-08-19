@@ -1,0 +1,126 @@
+[
+  {
+    "update_id": "UPD-20260819144403",
+    "operator_id": "KUK-OP-001",
+    "branch_id": "BR005",
+    "branch_name": "Kukatpally",
+    "timestamp": "02:44 PM",
+    "iso_timestamp": "2026-08-19T14:44:03.532819",
+    "people_in_branch": 12,
+    "customers_waiting": 8,
+    "customers_being_served": 4,
+    "arrivals_15m": 9,
+    "served_15m": 7,
+    "abandoned_15m": 1,
+    "staff_available": 3,
+    "staff_busy": 4,
+    "staff_break": 0,
+    "staff_offline": 0,
+    "service_queues": {
+      "account_opening": {
+        "waiting": 5,
+        "being_served": 1
+      },
+      "kyc_verification": {
+        "waiting": 3,
+        "being_served": 2
+      },
+      "cash_transactions": {
+        "waiting": 7,
+        "being_served": 2
+      },
+      "loans_advisory": {
+        "waiting": 2,
+        "being_served": 1
+      },
+      "cards_issuance": {
+        "waiting": 1,
+        "being_served": 1
+      },
+      "other": {
+        "waiting": 0,
+        "being_served": 1
+      }
+    },
+    "staff_statuses": [
+      {
+        "staff_id": "S021",
+        "name": "Tarun Kumar",
+        "role": "Teller",
+        "status": "AVAILABLE",
+        "current_assignment": "Cash"
+      },
+      {
+        "staff_id": "S022",
+        "name": "Lata Srinivasan",
+        "role": "Universal Banker",
+        "status": "AVAILABLE",
+        "current_assignment": "General"
+      }
+    ],
+    "notes": "",
+    "source": "LIVE_OPERATOR"
+  },
+  {
+    "update_id": "UPD-20260819144953",
+    "operator_id": "KUK-OP-001",
+    "branch_id": "BR005",
+    "branch_name": "Kukatpally",
+    "timestamp": "02:49 PM",
+    "iso_timestamp": "2026-08-19T14:49:53.720882",
+    "people_in_branch": 12,
+    "customers_waiting": 9,
+    "customers_being_served": 4,
+    "arrivals_15m": 9,
+    "served_15m": 7,
+    "abandoned_15m": 1,
+    "staff_available": 3,
+    "staff_busy": 4,
+    "staff_break": 0,
+    "staff_offline": 0,
+    "service_queues": {
+      "account_opening": {
+        "waiting": 5,
+        "being_served": 1
+      },
+      "kyc_verification": {
+        "waiting": 3,
+        "being_served": 2
+      },
+      "cash_transactions": {
+        "waiting": 7,
+        "being_served": 2
+      },
+      "loans_advisory": {
+        "waiting": 2,
+        "being_served": 1
+      },
+      "cards_issuance": {
+        "waiting": 1,
+        "being_served": 1
+      },
+      "other": {
+        "waiting": 0,
+        "being_served": 1
+      }
+    },
+    "staff_statuses": [
+      {
+        "staff_id": "S021",
+        "name": "Tarun Kumar",
+        "role": "Teller",
+        "status": "AVAILABLE",
+        "current_assignment": "Cash"
+      },
+      {
+        "staff_id": "S022",
+        "name": "Lata Srinivasan",
+        "role": "Universal Banker",
+        "status": "AVAILABLE",
+        "current_assignment": "General"
+      }
+    ],
+    "notes": "",
+    "source": "LIVE_OPERATOR"
+  }
+]

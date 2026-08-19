@@ -2,13 +2,29 @@ import React from 'react';
 import { Network, Building2, MapPin, Users, Clock, Activity } from 'lucide-react';
 
 export default function BranchNetwork({ branches, selectedBranch, onSelectBranch }) {
-  const mockStatuses = [
+  const defaultStatuses = [
     { branch_id: 'BR001', name: 'Hyderabad Central', area: 'Abids', queue: 8, wait: 6.8, pressure: 48, status: 'Stable', staff: '7/10' },
     { branch_id: 'BR002', name: 'Banjara Hills', area: 'Banjara Hills', queue: 21, wait: 17.2, pressure: 82, status: 'High', staff: '5/8' },
     { branch_id: 'BR003', name: 'Hitech City', area: 'Hitech City', queue: 14, wait: 11.4, pressure: 61, status: 'Watch', staff: '6/9' },
     { branch_id: 'BR004', name: 'Secunderabad Main', area: 'Secunderabad', queue: 6, wait: 5.1, pressure: 39, status: 'Stable', staff: '7/8' },
     { branch_id: 'BR005', name: 'Kukatpally', area: 'Kukatpally', queue: 18, wait: 14.6, pressure: 74, status: 'High', staff: '5/7' },
   ];
+
+  const networkList = (branches && branches.length > 0)
+    ? branches.map((b) => {
+        const fallback = defaultStatuses.find((d) => d.branch_id === b.branch_id) || {};
+        return {
+          branch_id: b.branch_id,
+          name: b.branch_name || b.name || fallback.name,
+          area: b.area || fallback.area,
+          queue: b.queue_length !== undefined ? b.queue_length : fallback.queue,
+          wait: b.average_wait !== undefined ? b.average_wait : fallback.wait,
+          pressure: b.pressure_score !== undefined ? b.pressure_score : fallback.pressure,
+          status: b.pressure_label || fallback.status || 'Stable',
+          staff: b.total_staff ? `7/${b.total_staff}` : fallback.staff
+        };
+      })
+    : defaultStatuses;
 
   const getStatusBadge = (status) => {
     if (status === 'High' || status === 'Critical') return 'bg-red-500/20 text-red-400 border-red-500/40';
@@ -35,7 +51,7 @@ export default function BranchNetwork({ branches, selectedBranch, onSelectBranch
 
       {/* Network Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {mockStatuses.map((b) => {
+        {networkList.map((b) => {
           const isSelected = selectedBranch === b.branch_id;
           return (
             <div

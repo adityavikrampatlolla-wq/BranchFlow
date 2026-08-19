@@ -9,6 +9,14 @@ import {
   Radio
 } from 'lucide-react';
 
+const DEFAULT_BRANCHES = [
+  { branch_id: 'BR001', branch_name: 'Hyderabad Central', city: 'Hyderabad', area: 'Abids' },
+  { branch_id: 'BR002', branch_name: 'Banjara Hills', city: 'Hyderabad', area: 'Banjara Hills' },
+  { branch_id: 'BR003', branch_name: 'Hitech City', city: 'Hyderabad', area: 'Hitech City' },
+  { branch_id: 'BR004', branch_name: 'Secunderabad Main', city: 'Hyderabad', area: 'Secunderabad' },
+  { branch_id: 'BR005', branch_name: 'Kukatpally', city: 'Hyderabad', area: 'Kukatpally' }
+];
+
 export default function Header({
   branches,
   selectedBranch,
@@ -18,12 +26,16 @@ export default function Header({
   onTriggerSurge,
   onResetDemo,
   onToggleSim,
-  isSimRunning
+  isSimRunning,
+  onClearLiveOverride
 }) {
+  const isLiveOperator = liveState?.data_source === 'LIVE_OPERATOR';
+  const branchList = branches && branches.length > 0 ? branches : DEFAULT_BRANCHES;
+
   return (
     <header className="h-16 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-6 flex items-center justify-between sticky top-0 z-20">
       {/* Branch Selector & Live Status */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         <div className="flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-lg">
           <Building2 className="w-4 h-4 text-cyan-400" />
           <select
@@ -31,7 +43,7 @@ export default function Header({
             onChange={(e) => setSelectedBranch(e.target.value)}
             className="bg-transparent text-sm font-semibold text-slate-200 focus:outline-none cursor-pointer"
           >
-            {branches.map((b) => (
+            {branchList.map((b) => (
               <option key={b.branch_id} value={b.branch_id} className="bg-slate-900 text-slate-200">
                 {b.branch_name} ({b.area})
               </option>
@@ -39,10 +51,20 @@ export default function Header({
           </select>
         </div>
 
-        {/* Live Indicator */}
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-300 bg-slate-800/40 border border-slate-800 px-3 py-1.5 rounded-lg">
-          <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-          <span>{wsStatus.mode || 'Live Simulation'}</span>
+        {/* Data Source Indicator */}
+        <div
+          className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all ${
+            isLiveOperator
+              ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-400'
+              : 'bg-slate-800/40 border-slate-800 text-slate-400'
+          }`}
+        >
+          <Radio className={`w-3.5 h-3.5 ${isLiveOperator ? 'text-emerald-400 animate-pulse' : 'text-slate-500'}`} />
+          <span>
+            {isLiveOperator
+              ? `Live Branch Input (${liveState?.last_operator_update_time || 'Recent'})`
+              : 'Synthetic Demo Data'}
+          </span>
         </div>
 
         {/* Simulation Clock */}
