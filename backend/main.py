@@ -26,7 +26,7 @@ sim_task = None
 
 async def simulation_loop():
     while True:
-        await asyncio.sleep(3.0)
+        await asyncio.sleep(60.0)  # 1 minute gap between ticks for clean demo presentation
         if state_manager.is_simulation_running:
             state_manager.tick_simulation_clock(DEFAULT_BRANCH_ID)
             live_data = state_manager.live_states[DEFAULT_BRANCH_ID].dict()
