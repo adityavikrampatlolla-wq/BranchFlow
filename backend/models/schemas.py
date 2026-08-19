@@ -11,6 +11,28 @@ class BranchInfo(BaseModel):
     total_staff: int
     total_counters: int
 
+class CustomerBranchItem(BaseModel):
+    branch_id: str
+    branch_name: str
+    city: str
+    area: str
+    latitude: float
+    longitude: float
+    distance_km: float = 0.0
+    estimated_wait_minutes: float
+    service_available: bool
+    availability_status: str  # "Good availability", "Moderate demand", "High demand"
+
+class AccountOpeningType(BaseModel):
+    account_type_id: str
+    title: str
+    subtitle: str
+    estimated_minutes: int
+    digital_available: bool
+    branch_required: bool
+    documents: List[str]
+    benefits: List[str]
+
 class StaffInfo(BaseModel):
     staff_id: str
     branch_id: str
@@ -34,6 +56,28 @@ class ServiceInfo(BaseModel):
     complexity: str
     required_skills: List[str]
     documents: List[str]
+
+class ServiceLoadItem(BaseModel):
+    service_id: str
+    service_name: str
+    category: str
+    queue: int
+    load_percent: float
+    status: str  # NORMAL, WATCH, HIGH, BOTTLENECK, CRITICAL
+    is_primary_bottleneck: bool = False
+    is_forecast_bottleneck: bool = False
+    demand_deviation_percent: float = 0.0
+    avg_service_minutes: float
+    staff_available: int
+    staff_required: int
+    forecast_load_15m: float
+    root_cause_summary: Optional[str] = None
+
+class ServiceLoadResponse(BaseModel):
+    branch_id: str
+    timestamp: str
+    primary_bottleneck: Optional[str] = None
+    services: List[ServiceLoadItem]
 
 class ForecastItem(BaseModel):
     interval_minutes: int  # 15, 30, 60
@@ -110,6 +154,7 @@ class BranchLiveState(BaseModel):
     surge_severity: str
     service_workload: Dict[str, float]
     appointments_next_60m: int
+    service_loads: List[ServiceLoadItem] = []
     active_recommendation: Optional[Recommendation] = None
     simulation_running: bool = True
 

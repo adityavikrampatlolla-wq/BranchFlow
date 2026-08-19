@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   Users,
   Clock,
@@ -21,6 +21,7 @@ import {
   CartesianGrid,
   Line
 } from 'recharts';
+import BottleneckDetection from './BottleneckDetection';
 
 export default function CommandCenter({
   liveState,
@@ -30,9 +31,11 @@ export default function CommandCenter({
   onApplyAction
 }) {
   const [simulationResult, setSimulationResult] = useState(null);
+  const actionCenterRef = useRef(null);
 
   const pressure = liveState?.pressure_score || 48;
   const isSurge = liveState?.surge_detected;
+  const serviceLoads = liveState?.service_loads || [];
 
   const getPressureBadgeClass = (score) => {
     if (score >= 80) return 'bg-red-500/20 text-red-400 border-red-500/40';
@@ -44,6 +47,12 @@ export default function CommandCenter({
   const handleSimulateBtn = async () => {
     const res = await onSimulateAction('S007', 'Account Services');
     setSimulationResult(res);
+  };
+
+  const scrollToAIActionCenter = () => {
+    if (actionCenterRef.current) {
+      actionCenterRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   const rec = recommendations && recommendations.length > 0 ? recommendations[0] : null;
@@ -151,7 +160,7 @@ export default function CommandCenter({
         </div>
       </div>
 
-      {/* HERO SECTION: AI ACTION CENTER + FORECAST CHART */}
+      {/* FORECAST CHART & AI ACTION CENTER */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* FORECAST CHART (7 Cols) */}
         <div className="lg:col-span-7 glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
@@ -209,7 +218,10 @@ export default function CommandCenter({
         </div>
 
         {/* HERO AI ACTION CENTER CARD (5 Cols) */}
-        <div className="lg:col-span-5 glass-panel p-5 rounded-2xl border border-cyan-500/30 bg-gradient-to-b from-slate-900/90 to-cyan-950/20 relative space-y-4 shadow-xl shadow-cyan-950/20">
+        <div
+          ref={actionCenterRef}
+          className="lg:col-span-5 glass-panel p-5 rounded-2xl border border-cyan-500/30 bg-gradient-to-b from-slate-900/90 to-cyan-950/20 relative space-y-4 shadow-xl shadow-cyan-950/20"
+        >
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-cyan-500/20 text-cyan-400 rounded-lg">
@@ -281,6 +293,12 @@ export default function CommandCenter({
           </div>
         </div>
       </div>
+
+      {/* NEW: BOTTLENECK DETECTION & SERVICE LOAD INTELLIGENCE COMPONENT */}
+      <BottleneckDetection
+        serviceLoads={serviceLoads}
+        onScrollToActionCenter={scrollToAIActionCenter}
+      />
     </div>
   );
 }

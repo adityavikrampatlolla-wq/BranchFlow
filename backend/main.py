@@ -8,25 +8,24 @@ from typing import List, Dict, Any
 
 from backend.config import DEFAULT_BRANCH_ID, SERVICES_FILE
 from backend.models.schemas import (
-    BranchInfo, StaffInfo, ServiceInfo, BranchLiveState, ForecastResponse,
-    SurgeEvent, Recommendation, SimulationRequest, SimulationResponse,
-    ActionSimulationRequest, CustomerIntentRequest, CustomerIntentResponse,
-    DecisionLogEntry, AIHealth
+    BranchInfo, CustomerBranchItem, AccountOpeningType, StaffInfo, ServiceInfo,
+    BranchLiveState, ForecastResponse, SurgeEvent, Recommendation, SimulationRequest,
+    SimulationResponse, ActionSimulationRequest, CustomerIntentRequest, CustomerIntentResponse,
+    DecisionLogEntry, AIHealth, ServiceLoadItem, ServiceLoadResponse
 )
 from backend.models.forecasting import forecaster
 from backend.engines.live_state import state_manager
 from backend.engines.simulation import run_what_if_simulation
 from backend.engines.customer_assistant import assistant_engine
-from backend.engines.branch_routing import rank_branches_for_customer
+from backend.engines.branch_routing import rank_branches_for_customer, haversine_distance
 from backend.services.websocket_manager import ws_manager
 from backend.services.ai_explainer import ai_explainer
 
-# Background tick task
 sim_task = None
 
 async def simulation_loop():
     while True:
-        await asyncio.sleep(3.0) # Tick every 3 seconds
+        await asyncio.sleep(3.0)
         if state_manager.is_simulation_running:
             state_manager.tick_simulation_clock(DEFAULT_BRANCH_ID)
             live_data = state_manager.live_states[DEFAULT_BRANCH_ID].dict()
@@ -36,9 +35,7 @@ async def simulation_loop():
 async def lifespan(app: FastAPI):
     global sim_task
     print("Starting up BranchFlow Intelligence Engine...")
-    # Train ML Models on startup
     forecaster.train_models()
-    # Launch simulation clock background task
     sim_task = asyncio.create_task(simulation_loop())
     yield
     print("Shutting down BranchFlow Intelligence Engine...")
@@ -52,7 +49,6 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# Enable CORS for local Vite dev server
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -65,6 +61,95 @@ app.add_middleware(
 def get_health():
     return {"status": "ok", "app": "BranchFlow Intelligence Engine", "version": "1.0.0"}
 
+# ==========================================
+# CUSTOMER-SAFE API ENDPOINTS (No internal staff data)
+# ==========================================
+
+@app.get("/api/customer/branches", response_model=List[CustomerBranchItem])
+def get_customer_branches(lat: float = 17.4100, lon: float = 78.4500):
+    mock_waits = {
+        "BR001": 6.8, "BR002": 7.0, "BR003": 11.4, "BR004": 5.1, "BR005": 14.6
+    }
+    
+    results = []
+    for b in state_manager.branches.values():
+        b_lat = float(b["latitude"])
+        b_lon = float(b["longitude"])
+        dist = haversine_distance(lat, lon, b_lat, b_lon)
+        wait = mock_waits.get(b["branch_id"], 8.0)
+        
+        status = "Good availability" if wait < 8.0 else ("Moderate demand" if wait < 15.0 else "High demand")
+        
+        results.append(CustomerBranchItem(
+            branch_id=b["branch_id"],
+            branch_name=b["branch_name"],
+            city=b["city"],
+            area=b["area"],
+            latitude=b_lat,
+            longitude=b_lon,
+            distance_km=dist,
+            estimated_wait_minutes=wait,
+            service_available=True,
+            availability_status=status
+        ))
+    
+    results.sort(key=lambda x: x.distance_km)
+    return results
+
+@app.get("/api/customer/services")
+def get_customer_services():
+    if os.path.exists(SERVICES_FILE):
+        with open(SERVICES_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+@app.get("/api/customer/account-types", response_model=List[AccountOpeningType])
+def get_account_opening_types():
+    return [
+        AccountOpeningType(
+            account_type_id="ACC_SAVINGS",
+            title="Regular Savings Account",
+            subtitle="Ideal for daily transactions, digital banking & high-yield savings.",
+            estimated_minutes=20,
+            digital_available=False,
+            branch_required=True,
+            documents=["Aadhaar Card / Passport", "PAN Card", "2 Passport Photographs", "Initial Deposit Slip"],
+            benefits=["Free Debit Card", "Instant Mobile Banking Access", "Zero balance maintenance for salary accounts"]
+        ),
+        AccountOpeningType(
+            account_type_id="ACC_CURRENT",
+            title="Business Current Account",
+            subtitle="Tailored for business owners, traders & commercial transactions.",
+            estimated_minutes=30,
+            digital_available=False,
+            branch_required=True,
+            documents=["Business Registration Certificate", "GST Registration", "PAN Card of Entity", "Address Proof"],
+            benefits=["Unlimited Cash Deposits", "Dedicated Relationship Manager", "Custom Merchant POS"]
+        ),
+        AccountOpeningType(
+            account_type_id="ACC_STUDENT",
+            title="Student & Youth Savings Account",
+            subtitle="Zero balance account for students under 25 years with digital perks.",
+            estimated_minutes=15,
+            digital_available=True,
+            branch_required=False,
+            documents=["Student ID / College Bonafide", "Aadhaar Card", "PAN / Parent ID"],
+            benefits=["Zero Minimum Balance", "Free Virtual Debit Card", "Cashback on Educational Subscriptions"]
+        )
+    ]
+
+@app.post("/api/customer/intent", response_model=CustomerIntentResponse)
+def customer_intent(req: CustomerIntentRequest):
+    return assistant_engine.process_intent(req)
+
+@app.post("/api/customer/branch-recommendation")
+def customer_branch_recommendation(lat: float = 17.4100, lon: float = 78.4500, specialist: bool = False):
+    return rank_branches_for_customer(list(state_manager.branches.values()), user_lat=lat, user_lon=lon, specialist_required=specialist)
+
+# ==========================================
+# ADMIN OPERATIONAL API ENDPOINTS
+# ==========================================
+
 @app.get("/api/branches", response_model=List[BranchInfo])
 def get_branches():
     return [BranchInfo(**b) for b in state_manager.branches.values()]
@@ -75,15 +160,27 @@ def get_branch_overview(branch_id: str = DEFAULT_BRANCH_ID):
         raise HTTPException(status_code=404, detail="Branch not found")
     return state_manager.live_states[branch_id]
 
+@app.get("/api/branch/{branch_id}/service-load", response_model=ServiceLoadResponse)
+def get_service_load(branch_id: str = DEFAULT_BRANCH_ID):
+    if branch_id not in state_manager.live_states:
+        raise HTTPException(status_code=404, detail="Branch not found")
+    state = state_manager.live_states[branch_id]
+    primary = next((s.service_id for s in state.service_loads if s.is_primary_bottleneck), None)
+    return ServiceLoadResponse(
+        branch_id=branch_id,
+        timestamp=state.timestamp,
+        primary_bottleneck=primary,
+        services=state.service_loads
+    )
+
 @app.get("/api/branch/{branch_id}/forecast", response_model=ForecastResponse)
 def get_branch_forecast(branch_id: str = DEFAULT_BRANCH_ID):
     state = state_manager.live_states.get(branch_id, state_manager.live_states[DEFAULT_BRANCH_ID])
     
-    # Run ML Forecaster
     fc = forecaster.forecast_demand(
         hour=state_manager.sim_hour,
         minute=state_manager.sim_minute,
-        day_of_week=2, # Wednesday
+        day_of_week=2,
         active_staff=state.active_staff,
         lag_15m=state.arrivals_last_15m,
         lag_30m=state.arrivals_last_15m * 2
@@ -215,23 +312,13 @@ def demo_reset():
     state_manager.reset_demo(DEFAULT_BRANCH_ID)
     return {"status": "reset", "branch_id": DEFAULT_BRANCH_ID}
 
-@app.post("/api/customer/intent", response_model=CustomerIntentResponse)
-def customer_intent(req: CustomerIntentRequest):
-    return assistant_engine.process_intent(req)
-
-@app.post("/api/branches/recommend")
-def recommend_branches(lat: float = 17.4100, lon: float = 78.4500, specialist: bool = False):
-    return rank_branches_for_customer(list(state_manager.branches.values()), user_lat=lat, user_lon=lon, specialist_required=specialist)
-
 @app.websocket("/ws/branch/{branch_id}")
 async def websocket_endpoint(websocket: WebSocket, branch_id: str):
     await ws_manager.connect(websocket, branch_id)
     try:
-        # Send initial state immediately
         if branch_id in state_manager.live_states:
             await websocket.send_json(state_manager.live_states[branch_id].dict())
         while True:
             msg = await websocket.receive_text()
-            # Echo or process client messages if needed
     except WebSocketDisconnect:
         ws_manager.disconnect(websocket, branch_id)

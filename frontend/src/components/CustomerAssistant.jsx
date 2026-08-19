@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   MessageSquareCode,
   Send,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../api/client';
 
-export default function CustomerAssistant() {
+export default function CustomerAssistant({ initialQuery }) {
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([
     {
@@ -32,11 +32,16 @@ export default function CustomerAssistant() {
     'Which branch has the shortest wait?'
   ];
 
+  useEffect(() => {
+    if (initialQuery) {
+      handleSend(initialQuery);
+    }
+  }, [initialQuery]);
+
   const handleSend = async (userText) => {
     const textToSend = userText || query;
     if (!textToSend.trim()) return;
 
-    // Add user message
     setMessages((prev) => [...prev, { sender: 'user', text: textToSend }]);
     setQuery('');
     setLoading(true);
@@ -173,7 +178,7 @@ export default function CustomerAssistant() {
                     <div className="space-y-2 pt-1">
                       <div className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
                         <MapPin className="w-4 h-4 text-cyan-400" />
-                        <span>Recommended Branches (Ranked by Haversine Distance & Wait Time)</span>
+                        <span>Recommended Nearest Branches</span>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                         {msg.data.recommended_branches.map((br) => (
@@ -184,7 +189,6 @@ export default function CustomerAssistant() {
                             </div>
                             <div className="text-[11px] text-slate-400 flex items-center justify-between">
                               <span>Est Wait: <strong className="text-emerald-400">{br.estimated_wait_minutes}m</strong></span>
-                              <span>Score: {br.match_score}</span>
                             </div>
                             <div className="space-y-0.5 pt-1">
                               {br.reasons.map((r, ri) => (

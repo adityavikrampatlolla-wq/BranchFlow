@@ -1,9 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import Sidebar from './components/Sidebar';
-import Header from './components/Header';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import LandingGateway from './pages/LandingGateway';
+import AdminLogin from './pages/AdminLogin';
+
+// Customer Portal Components
+import CustomerLayout from './components/customer/CustomerLayout';
+import CustomerHome from './components/customer/CustomerHome';
+import CustomerServices from './components/customer/CustomerServices';
+import CustomerAssistant from './components/CustomerAssistant';
+import CustomerAccountOpening from './components/customer/CustomerAccountOpening';
+import CustomerBranchFinder from './components/customer/CustomerBranchFinder';
+
+// Admin Portal Components
+import AdminLayout from './components/admin/AdminLayout';
 import CommandCenter from './components/CommandCenter';
 import SurgeAlertModal from './components/SurgeAlertModal';
-import CustomerAssistant from './components/CustomerAssistant';
 import WhatIfSimulator from './components/WhatIfSimulator';
 import DecisionLog from './components/DecisionLog';
 import GovernancePanel from './components/GovernancePanel';
@@ -12,9 +23,24 @@ import BranchNetwork from './components/BranchNetwork';
 import { apiClient } from './api/client';
 import { BranchWebSocketSubscriber } from './api/websocket';
 
-export default function App() {
-  const [activeTab, setActiveTab] = useState('command_center');
+function MainApp() {
+  const { isAdminAuthenticated, logoutAdmin } = useAuth();
+
+  // Portal routing state: 'gateway' | 'admin_login' | 'customer' | 'admin'
+  const [portalMode, setPortalMode] = useState(() => {
+    const saved = localStorage.getItem('branchflow_portal_mode');
+    return saved || 'gateway';
+  });
+
+  // Customer sub-tab: 'home' | 'services' | 'branch_finder' | 'account_opening' | 'assistant'
+  const [customerTab, setCustomerTab] = useState('home');
+  const [initialAssistantQuery, setInitialAssistantQuery] = useState('');
+
+  // Admin sub-tab: 'command_center' | 'surge_detection' | 'what_if' | 'decision_log' | 'branch_network' | 'governance'
+  const [adminTab, setAdminTab] = useState('command_center');
   const [selectedBranch, setSelectedBranch] = useState('BR001');
+
+  // Admin State
   const [branches, setBranches] = useState([]);
   const [liveState, setLiveState] = useState(null);
   const [forecastData, setForecastData] = useState(null);
@@ -24,13 +50,14 @@ export default function App() {
   const [wsStatus, setWsStatus] = useState({ connected: false, mode: 'Initializing' });
   const [isSimRunning, setIsSimRunning] = useState(true);
 
-  // Load initial branch network list
   useEffect(() => {
-    fetchInitialBranches();
-  }, []);
+    localStorage.setItem('branchflow_portal_mode', portalMode);
+  }, [portalMode]);
 
-  // Connect WebSocket subscriber when selected branch changes
+  // Connect WebSocket subscriber when in admin portal
   useEffect(() => {
+    if (portalMode !== 'admin') return;
+
     const subscriber = new BranchWebSocketSubscriber(
       selectedBranch,
       (data) => {
@@ -48,7 +75,7 @@ export default function App() {
     return () => {
       subscriber.disconnect();
     };
-  }, [selectedBranch]);
+  }, [selectedBranch, portalMode]);
 
   const fetchInitialBranches = async () => {
     try {
@@ -61,14 +88,16 @@ export default function App() {
 
   const fetchBranchDetails = async (bId) => {
     try {
-      const [overview, forecast, recs] = await Promise.all([
+      const [overview, forecast, recs, branchList] = await Promise.all([
         apiClient.getBranchOverview(bId),
         apiClient.getBranchForecast(bId),
-        apiClient.getRecommendations(bId)
+        apiClient.getRecommendations(bId),
+        apiClient.getBranches()
       ]);
       setLiveState(overview);
       setForecastData(forecast);
       setRecommendations(recs);
+      setBranches(branchList);
     } catch (err) {
       console.error('Error fetching branch details:', err);
     }
@@ -98,7 +127,6 @@ export default function App() {
     }
   };
 
-  // Toggle Simulation Play/Pause
   const handleToggleSim = async () => {
     try {
       if (isSimRunning) {
@@ -113,7 +141,6 @@ export default function App() {
     }
   };
 
-  // Action Simulation
   const handleSimulateAction = async (staffId, targetService) => {
     try {
       return await apiClient.simulateAction(selectedBranch, staffId, targetService);
@@ -123,7 +150,6 @@ export default function App() {
     }
   };
 
-  // Apply Action
   const handleApplyAction = async (staffId, targetService) => {
     try {
       await apiClient.simulateAction(selectedBranch, staffId, targetService);
@@ -134,93 +160,169 @@ export default function App() {
     }
   };
 
-  return (
-    <div className="flex min-h-screen bg-slate-950 text-slate-100 font-sans">
-      {/* Navigation Sidebar */}
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+  const handleNavigateAssistantWithQuery = (query) => {
+    setInitialAssistantQuery(query);
+    setCustomerTab('assistant');
+  };
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Sticky Header */}
-        <Header
-          branches={branches}
-          selectedBranch={selectedBranch}
-          setSelectedBranch={setSelectedBranch}
-          liveState={liveState}
-          wsStatus={wsStatus}
-          onTriggerSurge={handleTriggerSurge}
-          onResetDemo={handleResetDemo}
-          onToggleSim={handleToggleSim}
-          isSimRunning={isSimRunning}
-        />
+  // RENDER PORTALS
+  if (portalMode === 'gateway') {
+    return (
+      <LandingGateway
+        onSelectRole={(role) => {
+          if (role === 'customer') {
+            setPortalMode('customer');
+          } else {
+            setPortalMode(isAdminAuthenticated ? 'admin' : 'admin_login');
+          }
+        }}
+      />
+    );
+  }
 
-        {/* View Content */}
-        <main className="flex-1 p-6 overflow-y-auto">
-          {activeTab === 'command_center' && (
-            <CommandCenter
-              liveState={liveState}
-              forecastData={forecastData}
-              recommendations={recommendations}
-              onSimulateAction={handleSimulateAction}
-              onApplyAction={handleApplyAction}
-            />
-          )}
+  if (portalMode === 'admin_login') {
+    return (
+      <AdminLogin
+        onSuccessLogin={() => setPortalMode('admin')}
+        onBackToLanding={() => setPortalMode('gateway')}
+      />
+    );
+  }
 
-          {activeTab === 'surge_detection' && (
-            <div className="space-y-6">
-              <CommandCenter
-                liveState={liveState}
-                forecastData={forecastData}
-                recommendations={recommendations}
-                onSimulateAction={handleSimulateAction}
-                onApplyAction={handleApplyAction}
-              />
-            </div>
-          )}
+  // CUSTOMER PORTAL
+  if (portalMode === 'customer') {
+    return (
+      <CustomerLayout
+        activeTab={customerTab}
+        setActiveTab={setCustomerTab}
+        onNavigateAdmin={() => setPortalMode(isAdminAuthenticated ? 'admin' : 'admin_login')}
+      >
+        {customerTab === 'home' && (
+          <CustomerHome
+            onNavigateAssistant={handleNavigateAssistantWithQuery}
+            onNavigateAccountOpening={() => setCustomerTab('account_opening')}
+            onNavigateBranches={() => setCustomerTab('branch_finder')}
+          />
+        )}
 
-          {activeTab === 'customer_assistant' && <CustomerAssistant />}
+        {customerTab === 'services' && (
+          <CustomerServices
+            onSelectService={(srvName) => handleNavigateAssistantWithQuery(`I need help with ${srvName}`)}
+          />
+        )}
 
-          {activeTab === 'what_if' && <WhatIfSimulator liveState={liveState} />}
+        {customerTab === 'branch_finder' && <CustomerBranchFinder />}
 
-          {activeTab === 'decision_log' && <DecisionLog branchId={selectedBranch} />}
+        {customerTab === 'account_opening' && (
+          <CustomerAccountOpening
+            onNavigateAssistant={handleNavigateAssistantWithQuery}
+            onNavigateBranches={() => setCustomerTab('branch_finder')}
+          />
+        )}
 
-          {activeTab === 'branch_network' && (
-            <BranchNetwork
-              branches={branches}
-              selectedBranch={selectedBranch}
-              onSelectBranch={setSelectedBranch}
-            />
-          )}
+        {customerTab === 'assistant' && (
+          <CustomerAssistant initialQuery={initialAssistantQuery} />
+        )}
+      </CustomerLayout>
+    );
+  }
 
-          {activeTab === 'governance' && <GovernancePanel />}
-        </main>
-      </div>
+  // ADMIN BRANCH PORTAL (Protected)
+  if (portalMode === 'admin') {
+    if (!isAdminAuthenticated) {
+      setPortalMode('admin_login');
+      return null;
+    }
 
-      {/* Real-time Hero Surge Alert Modal */}
-      {showSurgeModal && (
-        <SurgeAlertModal
-          surgeData={
-            surgeEvent || {
-              surge_detected: true,
-              deviation_percent: 80.0,
-              queue_before: 8,
-              queue_after: 27,
-              pressure_before: 48.0,
-              pressure_after: 91.0,
-              wait_before: 6.8,
-              wait_after: 24.8,
-              root_cause_breakdown: {
-                'Account Services': 0.43,
-                'KYC Update': 0.29,
-                'Cash Transactions': 0.18,
-                'Loans & Advisory': 0.10
+    return (
+      <AdminLayout
+        activeTab={adminTab}
+        setActiveTab={setAdminTab}
+        branches={branches}
+        selectedBranch={selectedBranch}
+        setSelectedBranch={setSelectedBranch}
+        liveState={liveState}
+        wsStatus={wsStatus}
+        onTriggerSurge={handleTriggerSurge}
+        onResetDemo={handleResetDemo}
+        onToggleSim={handleToggleSim}
+        isSimRunning={isSimRunning}
+        onLogoutAdmin={() => {
+          logoutAdmin();
+          setPortalMode('gateway');
+        }}
+      >
+        {adminTab === 'command_center' && (
+          <CommandCenter
+            liveState={liveState}
+            forecastData={forecastData}
+            recommendations={recommendations}
+            onSimulateAction={handleSimulateAction}
+            onApplyAction={handleApplyAction}
+          />
+        )}
+
+        {adminTab === 'surge_detection' && (
+          <CommandCenter
+            liveState={liveState}
+            forecastData={forecastData}
+            recommendations={recommendations}
+            onSimulateAction={handleSimulateAction}
+            onApplyAction={handleApplyAction}
+          />
+        )}
+
+        {adminTab === 'customer_assistant' && <CustomerAssistant />}
+
+        {adminTab === 'what_if' && <WhatIfSimulator liveState={liveState} />}
+
+        {adminTab === 'decision_log' && <DecisionLog branchId={selectedBranch} />}
+
+        {adminTab === 'branch_network' && (
+          <BranchNetwork
+            branches={branches}
+            selectedBranch={selectedBranch}
+            onSelectBranch={setSelectedBranch}
+          />
+        )}
+
+        {adminTab === 'governance' && <GovernancePanel />}
+
+        {showSurgeModal && (
+          <SurgeAlertModal
+            surgeData={
+              surgeEvent || {
+                surge_detected: true,
+                deviation_percent: 80.0,
+                queue_before: 8,
+                queue_after: 27,
+                pressure_before: 48.0,
+                pressure_after: 91.0,
+                wait_before: 6.8,
+                wait_after: 24.8,
+                root_cause_breakdown: {
+                  'Account Services': 0.43,
+                  'KYC Update': 0.29,
+                  'Cash Transactions': 0.18,
+                  'Loans & Advisory': 0.10
+                }
               }
             }
-          }
-          onApplyAction={handleApplyAction}
-          onClose={() => setShowSurgeModal(false)}
-        />
-      )}
-    </div>
+            onApplyAction={handleApplyAction}
+            onClose={() => setShowSurgeModal(false)}
+          />
+        )}
+      </AdminLayout>
+    );
+  }
+
+  return null;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <MainApp />
+    </AuthProvider>
   );
 }
