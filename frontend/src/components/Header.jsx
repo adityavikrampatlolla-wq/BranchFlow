@@ -31,20 +31,21 @@ export default function Header({
 }) {
   const isLiveOperator = liveState?.data_source === 'LIVE_OPERATOR';
   const branchList = branches && branches.length > 0 ? branches : DEFAULT_BRANCHES;
+  const isSurgeActive = liveState?.surge_detected;
 
   return (
-    <header className="h-16 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-6 flex items-center justify-between sticky top-0 z-20">
+    <header className="h-16 bg-white border-b border-gray-200 px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs">
       {/* Branch Selector & Live Status */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-lg">
-          <Building2 className="w-4 h-4 text-cyan-400" />
+        <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-md">
+          <Building2 className="w-4 h-4 text-[#1D4ED8]" />
           <select
             value={selectedBranch}
             onChange={(e) => setSelectedBranch(e.target.value)}
-            className="bg-transparent text-sm font-semibold text-slate-200 focus:outline-none cursor-pointer"
+            className="bg-transparent text-xs font-semibold text-gray-900 focus:outline-none cursor-pointer"
           >
             {branchList.map((b) => (
-              <option key={b.branch_id} value={b.branch_id} className="bg-slate-900 text-slate-200">
+              <option key={b.branch_id} value={b.branch_id} className="bg-white text-gray-900">
                 {b.branch_name} ({b.area})
               </option>
             ))}
@@ -53,53 +54,57 @@ export default function Header({
 
         {/* Data Source Indicator */}
         <div
-          className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all ${
+          className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-md border ${
             isLiveOperator
-              ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-400'
-              : 'bg-slate-800/40 border-slate-800 text-slate-400'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+              : 'bg-gray-50 border-gray-200 text-gray-600'
           }`}
         >
-          <Radio className={`w-3.5 h-3.5 ${isLiveOperator ? 'text-emerald-400 animate-pulse' : 'text-slate-500'}`} />
+          <Radio className={`w-3.5 h-3.5 ${isLiveOperator ? 'text-emerald-600' : 'text-gray-400'}`} />
           <span>
             {isLiveOperator
               ? `Live Branch Input (${liveState?.last_operator_update_time || 'Recent'})`
-              : 'Synthetic Demo Data'}
+              : 'Synthetic Demo Baseline'}
           </span>
         </div>
 
         {/* Simulation Clock */}
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-cyan-400 bg-cyan-950/40 border border-cyan-800/50 px-3 py-1.5 rounded-lg">
-          <Clock className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="flex items-center gap-1.5 text-xs font-mono font-medium text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">
+          <Clock className="w-3.5 h-3.5 text-[#1D4ED8]" />
           <span>SIM TIME: {liveState?.timestamp || '11:42 AM'}</span>
         </div>
       </div>
 
       {/* Hero Demo Control Buttons */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {/* Pause/Play Simulation */}
         <button
           onClick={onToggleSim}
-          className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors border border-slate-700"
+          className="p-1.5 bg-white hover:bg-gray-50 text-gray-700 rounded-md transition-colors border border-gray-300 shadow-xs"
           title={isSimRunning ? "Pause Simulation" : "Start Simulation"}
         >
-          {isSimRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 text-emerald-400" />}
+          {isSimRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 text-emerald-600" />}
         </button>
 
         {/* Reset Demo */}
         <button
           onClick={onResetDemo}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium border border-slate-700 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-700 rounded-md text-xs font-medium border border-gray-300 shadow-xs transition-colors"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
+          <RotateCcw className="w-3.5 h-3.5 text-gray-500" />
           <span>Reset Demo</span>
         </button>
 
-        {/* HERO SIMULATE SURGE BUTTON */}
+        {/* SIMULATE SURGE BUTTON */}
         <button
           onClick={onTriggerSurge}
-          className="flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white rounded-lg text-xs font-bold shadow-lg shadow-red-600/30 border border-red-500/50 transition-all transform active:scale-95"
+          className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md shadow-xs transition-colors ${
+            isSurgeActive
+              ? 'bg-red-700 hover:bg-red-800 text-white'
+              : 'bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white'
+          }`}
         >
-          <Zap className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+          <Zap className="w-3.5 h-3.5" />
           <span>Simulate Unexpected Surge</span>
         </button>
       </div>

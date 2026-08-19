@@ -2,12 +2,11 @@ import React from 'react';
 import {
   LayoutDashboard,
   AlertTriangle,
-  MessageSquareCode,
   Sliders,
   History,
   Network,
   ShieldCheck,
-  Cpu
+  Building2
 } from 'lucide-react';
 
 export default function Sidebar({ activeTab, setActiveTab }) {
@@ -21,26 +20,26 @@ export default function Sidebar({ activeTab, setActiveTab }) {
   ];
 
   return (
-    <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col h-screen sticky top-0 z-30">
+    <aside className="w-64 bg-white border-r border-gray-200 flex flex-col h-screen sticky top-0 z-30 shadow-sm">
       {/* Brand Header */}
-      <div className="p-6 border-b border-slate-800">
+      <div className="p-5 border-b border-gray-200">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-cyan-500 to-blue-600 rounded-xl shadow-lg shadow-cyan-500/20 text-white">
-            <Cpu className="w-6 h-6" />
+          <div className="p-2 bg-[#1D4ED8] rounded-md text-white">
+            <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-white font-mono">
-              Branch<span className="text-cyan-400">Flow</span>
+            <h1 className="text-lg font-bold tracking-tight text-gray-900">
+              Branch<span className="text-[#1D4ED8]">Flow</span>
             </h1>
-            <p className="text-xs text-slate-400 font-medium mt-0.5">Orchestration Platform</p>
+            <p className="text-[11px] text-gray-500 font-medium">Enterprise Operations</p>
           </div>
         </div>
       </div>
 
       {/* Navigation Links */}
-      <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
-        <div className="px-3 py-2 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-          Intelligence Suite
+      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <div className="px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+          Operations Suite
         </div>
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -49,13 +48,13 @@ export default function Sidebar({ activeTab, setActiveTab }) {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-medium transition-all ${
                 isActive
-                  ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 shadow-sm shadow-cyan-500/10'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                  ? 'bg-blue-50 text-[#1D4ED8] font-semibold border-r-2 border-[#1D4ED8]'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-cyan-400' : 'text-slate-500'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-[#1D4ED8]' : 'text-gray-400'}`} />
               <span>{item.label}</span>
             </button>
           );
@@ -63,15 +62,15 @@ export default function Sidebar({ activeTab, setActiveTab }) {
       </nav>
 
       {/* Platform Footer */}
-      <div className="p-4 border-t border-slate-800/80 bg-slate-950/40">
-        <div className="rounded-lg bg-slate-800/40 border border-slate-700/50 p-3">
-          <div className="text-xs font-semibold text-slate-300">BranchFlow Platform</div>
-          <div className="text-[11px] text-slate-400 mt-1 leading-snug">
-            AI-powered branch orchestration and customer flow intelligence.
+      <div className="p-4 border-t border-gray-200 bg-gray-50">
+        <div className="rounded-md bg-white border border-gray-200 p-3 shadow-xs">
+          <div className="text-xs font-semibold text-gray-800">BranchFlow Operations</div>
+          <div className="text-[11px] text-gray-500 mt-0.5 leading-snug">
+            Real-time branch orchestration & queue intelligence engine.
           </div>
-          <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-emerald-400 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Live Simulation Active
+          <div className="mt-2 flex items-center gap-1.5 text-[10px] text-emerald-700 font-medium">
+            <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
+            Simulation Clock Active
           </div>
         </div>
       </div>

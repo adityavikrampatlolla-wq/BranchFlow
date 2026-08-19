@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sliders, ArrowRight, TrendingDown, TrendingUp, Sparkles, CheckCircle } from 'lucide-react';
+import { Sliders, ArrowRight, TrendingDown, CheckCircle } from 'lucide-react';
 import { apiClient } from '../api/client';
 
 export default function WhatIfSimulator({ liveState }) {
@@ -39,36 +39,35 @@ export default function WhatIfSimulator({ liveState }) {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+      <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-xs flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-cyan-500/20 text-cyan-400 rounded-xl border border-cyan-500/30">
-            <Sliders className="w-6 h-6" />
+          <div className="p-2.5 bg-blue-50 text-[#1D4ED8] rounded-md border border-blue-100">
+            <Sliders className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
-              What-If AI Operational Simulator
-              <Sparkles className="w-4 h-4 text-cyan-400" />
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+              Operational What-If Simulator
             </h2>
-            <p className="text-xs text-slate-400">Simulate operational actions before deploying changes to physical branches</p>
+            <p className="text-xs text-gray-500">Simulate staff allocation & arrival scenarios before deploying changes</p>
           </div>
         </div>
-        <div className="text-right text-xs text-slate-400">
-          <span className="text-cyan-400 font-mono font-semibold">Decision Intelligence Mode</span>
+        <div className="text-right text-xs text-gray-500">
+          <span className="text-[#1D4ED8] font-mono font-semibold">Decision Intelligence</span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* SLIDERS PANEL (5 Cols) */}
-        <div className="lg:col-span-5 glass-panel p-5 rounded-2xl border border-slate-800 space-y-5">
-          <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider border-b border-slate-800 pb-3">
+        <div className="lg:col-span-5 bg-white p-5 rounded-lg border border-gray-200 shadow-xs space-y-5">
+          <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider border-b border-gray-200 pb-3">
             Simulation Inputs & Parameters
           </h3>
 
           {/* Slider 1: Staff Count */}
           <div className="space-y-2">
-            <div className="flex justify-between text-xs font-semibold text-slate-300">
+            <div className="flex justify-between text-xs font-semibold text-gray-700">
               <span>Available Staff Count</span>
-              <span className="font-mono text-cyan-400">{staffCount} staff</span>
+              <span className="font-mono text-[#1D4ED8]">{staffCount} staff</span>
             </div>
             <input
               type="range"
@@ -77,9 +76,9 @@ export default function WhatIfSimulator({ liveState }) {
               step="1"
               value={staffCount}
               onChange={(e) => setStaffCount(parseInt(e.target.value))}
-              className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#1D4ED8]"
             />
-            <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+            <div className="flex justify-between text-[10px] text-gray-400 font-mono">
               <span>5 staff</span>
               <span>12 staff</span>
             </div>
@@ -87,9 +86,9 @@ export default function WhatIfSimulator({ liveState }) {
 
           {/* Slider 2: Arrival Multiplier */}
           <div className="space-y-2">
-            <div className="flex justify-between text-xs font-semibold text-slate-300">
+            <div className="flex justify-between text-xs font-semibold text-gray-700">
               <span>Customer Arrival Rate</span>
-              <span className="font-mono text-cyan-400">{arrivalMult.toFixed(1)}x baseline</span>
+              <span className="font-mono text-[#1D4ED8]">{arrivalMult.toFixed(1)}x baseline</span>
             </div>
             <input
               type="range"
@@ -98,9 +97,9 @@ export default function WhatIfSimulator({ liveState }) {
               step="0.1"
               value={arrivalMult}
               onChange={(e) => setArrivalMult(parseFloat(e.target.value))}
-              className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#1D4ED8]"
             />
-            <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+            <div className="flex justify-between text-[10px] text-gray-400 font-mono">
               <span>0.5x (Low)</span>
               <span>2.0x (Surge)</span>
             </div>
@@ -108,9 +107,9 @@ export default function WhatIfSimulator({ liveState }) {
 
           {/* Slider 3: Digital Diversion % */}
           <div className="space-y-2">
-            <div className="flex justify-between text-xs font-semibold text-slate-300">
+            <div className="flex justify-between text-xs font-semibold text-gray-700">
               <span>Digital Diversion Target</span>
-              <span className="font-mono text-emerald-400">{Math.round(digitalDiversion * 100)}% diverted</span>
+              <span className="font-mono text-emerald-700">{Math.round(digitalDiversion * 100)}% diverted</span>
             </div>
             <input
               type="range"
@@ -119,9 +118,9 @@ export default function WhatIfSimulator({ liveState }) {
               step="0.05"
               value={digitalDiversion}
               onChange={(e) => setDigitalDiversion(parseFloat(e.target.value))}
-              className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
             />
-            <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+            <div className="flex justify-between text-[10px] text-gray-400 font-mono">
               <span>0% (None)</span>
               <span>50% (Max Diversion)</span>
             </div>
@@ -129,9 +128,9 @@ export default function WhatIfSimulator({ liveState }) {
 
           {/* Slider 4: Service Complexity */}
           <div className="space-y-2">
-            <div className="flex justify-between text-xs font-semibold text-slate-300">
+            <div className="flex justify-between text-xs font-semibold text-gray-700">
               <span>Service Complexity / Mix</span>
-              <span className="font-mono text-purple-400">{complexity.toFixed(1)}x complexity</span>
+              <span className="font-mono text-purple-700">{complexity.toFixed(1)}x complexity</span>
             </div>
             <input
               type="range"
@@ -140,9 +139,9 @@ export default function WhatIfSimulator({ liveState }) {
               step="0.1"
               value={complexity}
               onChange={(e) => setComplexity(parseFloat(e.target.value))}
-              className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-400"
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
             />
-            <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+            <div className="flex justify-between text-[10px] text-gray-400 font-mono">
               <span>0.5x (Simple)</span>
               <span>1.5x (KYC/Loan Heavy)</span>
             </div>
@@ -150,34 +149,34 @@ export default function WhatIfSimulator({ liveState }) {
         </div>
 
         {/* SIMULATED RESULTS TABLE (7 Cols) */}
-        <div className="lg:col-span-7 glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider">
+        <div className="lg:col-span-7 bg-white p-5 rounded-lg border border-gray-200 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-gray-200 pb-3">
+            <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
               Current vs Simulated State
             </h3>
-            {loading && <span className="text-xs text-cyan-400 animate-pulse font-mono">Recalculating...</span>}
+            {loading && <span className="text-xs text-[#1D4ED8] animate-pulse font-mono">Recalculating...</span>}
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400 font-semibold uppercase text-[10px]">
-                  <th className="py-3 px-3">Metric</th>
-                  <th className="py-3 px-3 text-right">Current Baseline</th>
-                  <th className="py-3 px-3 text-right">Simulated State</th>
-                  <th className="py-3 px-3 text-center">Impact Delta</th>
+                <tr className="border-b border-gray-200 text-gray-500 font-semibold uppercase text-[10px]">
+                  <th className="py-2.5 px-3">Metric</th>
+                  <th className="py-2.5 px-3 text-right">Current Baseline</th>
+                  <th className="py-2.5 px-3 text-right">Simulated State</th>
+                  <th className="py-2.5 px-3 text-center">Impact Delta</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-medium">
+              <tbody className="divide-y divide-gray-200 font-medium">
                 {/* Average Wait */}
                 <tr>
-                  <td className="py-3 px-3 text-slate-200">Average Wait Time</td>
-                  <td className="py-3 px-3 text-right text-slate-400">{currentWait.toFixed(1)} min</td>
-                  <td className="py-3 px-3 text-right font-bold text-emerald-400">
+                  <td className="py-2.5 px-3 text-gray-900">Average Wait Time</td>
+                  <td className="py-2.5 px-3 text-right text-gray-500">{currentWait.toFixed(1)} min</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-emerald-700">
                     {simResponse?.simulated_wait ?? currentWait.toFixed(1)} min
                   </td>
-                  <td className="py-3 px-3 text-center">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold">
+                  <td className="py-2.5 px-3 text-center">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full badge-success font-semibold">
                       <TrendingDown className="w-3 h-3" />
                       {((currentWait - (simResponse?.simulated_wait ?? currentWait))).toFixed(1)}m
                     </span>
@@ -186,13 +185,13 @@ export default function WhatIfSimulator({ liveState }) {
 
                 {/* Queue Length */}
                 <tr>
-                  <td className="py-3 px-3 text-slate-200">Queue Length</td>
-                  <td className="py-3 px-3 text-right text-slate-400">{currentQueue} cust</td>
-                  <td className="py-3 px-3 text-right font-bold text-slate-100">
+                  <td className="py-2.5 px-3 text-gray-900">Queue Length</td>
+                  <td className="py-2.5 px-3 text-right text-gray-500">{currentQueue} cust</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-gray-900">
                     {simResponse?.simulated_queue ?? currentQueue} cust
                   </td>
-                  <td className="py-3 px-3 text-center">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                  <td className="py-2.5 px-3 text-center">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">
                       {currentQueue - (simResponse?.simulated_queue ?? currentQueue)} cust
                     </span>
                   </td>
@@ -200,13 +199,13 @@ export default function WhatIfSimulator({ liveState }) {
 
                 {/* Pressure Score */}
                 <tr>
-                  <td className="py-3 px-3 text-slate-200">Pressure Score</td>
-                  <td className="py-3 px-3 text-right text-slate-400">{currentPressure} / 100</td>
-                  <td className="py-3 px-3 text-right font-bold text-cyan-400">
+                  <td className="py-2.5 px-3 text-gray-900">Pressure Score</td>
+                  <td className="py-2.5 px-3 text-right text-gray-500">{currentPressure} / 100</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-blue-700">
                     {simResponse?.simulated_pressure ?? currentPressure} / 100
                   </td>
-                  <td className="py-3 px-3 text-center">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-semibold">
+                  <td className="py-2.5 px-3 text-center">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full badge-info font-semibold">
                       {((currentPressure - (simResponse?.simulated_pressure ?? currentPressure))).toFixed(0)} pts
                     </span>
                   </td>
@@ -214,13 +213,13 @@ export default function WhatIfSimulator({ liveState }) {
 
                 {/* Abandonment Risk */}
                 <tr>
-                  <td className="py-3 px-3 text-slate-200">Abandonment Risk</td>
-                  <td className="py-3 px-3 text-right text-slate-400">16%</td>
-                  <td className="py-3 px-3 text-right font-bold text-emerald-400">
+                  <td className="py-2.5 px-3 text-gray-900">Abandonment Risk</td>
+                  <td className="py-2.5 px-3 text-right text-gray-500">16%</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-emerald-700">
                     {Math.round((simResponse?.simulated_abandonment ?? 0.06) * 100)}%
                   </td>
-                  <td className="py-3 px-3 text-center">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
+                  <td className="py-2.5 px-3 text-center">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full badge-success font-semibold">
                       -10%
                     </span>
                   </td>
@@ -228,13 +227,13 @@ export default function WhatIfSimulator({ liveState }) {
 
                 {/* SLA Breach Risk */}
                 <tr>
-                  <td className="py-3 px-3 text-slate-200">10m SLA Breach Risk</td>
-                  <td className="py-3 px-3 text-right text-slate-400">38%</td>
-                  <td className="py-3 px-3 text-right font-bold text-emerald-400">
+                  <td className="py-2.5 px-3 text-gray-900">10m SLA Breach Risk</td>
+                  <td className="py-2.5 px-3 text-right text-gray-500">38%</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-emerald-700">
                     {Math.round((simResponse?.simulated_sla_risk ?? 0.15) * 100)}%
                   </td>
-                  <td className="py-3 px-3 text-center">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
+                  <td className="py-2.5 px-3 text-center">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full badge-success font-semibold">
                       -23%
                     </span>
                   </td>
@@ -243,12 +242,12 @@ export default function WhatIfSimulator({ liveState }) {
             </table>
           </div>
 
-          <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-2">
-            <div className="text-xs font-bold text-cyan-400 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4" />
-              <span>AI Simulation Summary</span>
+          <div className="bg-gray-50 p-4 rounded-md border border-gray-200 space-y-1">
+            <div className="text-xs font-semibold text-gray-900 flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-emerald-600" />
+              <span>Simulation Operational Assessment</span>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-gray-600 leading-relaxed">
               Increasing staff from {liveState?.active_staff || 7} to {staffCount} and diverting {Math.round(digitalDiversion * 100)}% of eligible transactions digitally reduces average wait times by {((currentWait - (simResponse?.simulated_wait ?? 8.9))).toFixed(1)} minutes and keeps pressure within stable operating parameters.
             </p>
           </div>
